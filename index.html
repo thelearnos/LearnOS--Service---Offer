@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnOS — Course System Service Offer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CLEAN WHITE — PREMIUM PROFESSIONAL
+═══════════════════════════════════════════ */
+:root {
+  --white:   #FFFFFF;
+  --off:     #F8F8F6;
+  --paper:   #F4F3F0;
+  --ink:     #0F0F0F;
+  --ink-2:   #1A1A1A;
+  --mid:     #5A5A5A;
+  --mute:    #9A9A9A;
+  --line:    #E8E8E4;
+  --line-2:  #D4D4CE;
+  --accent:  #0F0F0F;
+  --blue:    #1A56DB;
+  --blue-lo: rgba(26,86,219,0.07);
+  --green:   #0D7A4E;
+  --green-lo:rgba(13,122,78,0.07);
+  --amber:   #B45309;
+  --serif:   'DM Serif Display', Georgia, serif;
+  --sans:    'DM Sans', system-ui, sans-serif;
+  --mono:    'DM Mono', 'Courier New', monospace;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--off);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--line-2)}
+
+/* ── PRINT STYLES ── */
+@media print {
+  body{background:white}
+  .no-print{display:none!important}
+  .page{box-shadow:none;margin:0;border-radius:0}
+  .page-break{page-break-after:always}
+}
+
+/* ── DOWNLOAD BAR ── */
+.dl-bar{
+  background:var(--ink);color:white;
+  padding:10px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  position:sticky;top:0;z-index:100;
+}
+.dl-btn{
+  background:white;color:var(--ink);border:none;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  padding:7px 18px;cursor:pointer;transition:all .2s;font-weight:500;
+}
+.dl-btn:hover{background:#e5e5e5}
+
+/* ── DOCUMENT WRAPPER ── */
+.doc{
+  max-width:800px;margin:32px auto;
+  background:var(--white);
+  box-shadow:0 2px 40px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.04);
+}
+
+/* ── COVER PAGE ── */
+.cover{
+  padding:64px 64px 52px;
+  border-bottom:2px solid var(--ink);
+  position:relative;
+  overflow:hidden;
+}
+.cover::after{
+  content:'';position:absolute;
+  top:0;right:0;width:220px;height:100%;
+  background:repeating-linear-gradient(
+    -45deg,transparent,transparent 3px,
+    rgba(0,0,0,0.015) 3px,rgba(0,0,0,0.015) 4px
+  );
+  pointer-events:none;
+}
+
+.cover-top{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;margin-bottom:72px;
+}
+.brand-mark{
+  display:flex;align-items:center;gap:10px;
+}
+.brand-logo{
+  width:40px;height:40px;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-logo svg{width:26px;height:26px}
+.brand-name{
+  font-family:var(--serif);font-size:22px;
+  color:var(--ink);letter-spacing:.01em;
+}
+.doc-tag{
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.2em;text-transform:uppercase;
+  padding:6px 12px;border:1px solid var(--line-2);
+}
+
+.cover-label{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:.25em;color:var(--mute);
+  text-transform:uppercase;margin-bottom:18px;
+}
+.cover-h1{
+  font-family:var(--serif);
+  font-size:clamp(42px,6vw,68px);
+  line-height:1.0;letter-spacing:-.02em;
+  color:var(--ink);margin-bottom:10px;
+}
+.cover-h1 em{
+  font-style:italic;color:var(--mid);
+}
+.cover-tagline{
+  font-size:16px;color:var(--mid);
+  max-width:480px;line-height:1.65;
+  margin-bottom:56px;
+  font-weight:400;
+}
+
+.cover-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--line);
+  padding-top:28px;gap:0;
+}
+.cs{
+  padding:0 0 0 20px;
+  border-left:1px solid var(--line);
+}
+.cs:first-child{border-left:none;padding-left:0}
+.cs-n{
+  font-family:var(--serif);font-size:32px;
+  color:var(--ink);line-height:1;margin-bottom:4px;
+}
+.cs-l{
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.1em;text-transform:uppercase;
+}
+
+/* ── INNER SECTIONS ── */
+.inner{padding:52px 64px}
+
+.section-label{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:.22em;color:var(--mute);
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:28px;
+}
+.section-label::after{
+  content:'';flex:1;height:1px;background:var(--line);
+}
+
+.sec-h2{
+  font-family:var(--serif);
+  font-size:clamp(26px,3.5vw,36px);
+  letter-spacing:-.02em;line-height:1.1;
+  margin-bottom:14px;color:var(--ink);
+}
+.sec-h2 em{font-style:italic;color:var(--mid)}
+.sec-intro{
+  font-size:15px;color:var(--mid);
+  max-width:580px;line-height:1.75;
+  margin-bottom:40px;font-weight:400;
+}
+
+/* ── PROBLEM CARDS ── */
+.fear-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);
+  margin-bottom:16px;
+}
+.fear-cell{
+  background:var(--white);padding:24px;
+  transition:background .2s;
+}
+.fear-cell:hover{background:var(--off)}
+.fear-num{
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.1em;margin-bottom:12px;
+}
+.fear-title{
+  font-family:var(--serif);font-size:20px;
+  color:var(--ink);margin-bottom:8px;line-height:1.2;
+}
+.fear-body{font-size:13px;color:var(--mid);line-height:1.65}
+
+/* ── WHAT WE DO ── */
+.service-list{
+  display:flex;flex-direction:column;
+  border:1px solid var(--line);
+  margin-bottom:12px;
+}
+.svc-row{
+  display:grid;
+  grid-template-columns:48px 1fr 160px;
+  gap:20px;align-items:start;
+  padding:22px 24px;
+  border-bottom:1px solid var(--line);
+}
+.svc-row:last-child{border-bottom:none}
+.svc-num{
+  font-family:var(--mono);font-size:12px;
+  color:var(--mute);padding-top:2px;
+}
+.svc-content{}
+.svc-title{
+  font-size:15px;font-weight:600;
+  color:var(--ink);margin-bottom:5px;letter-spacing:-.01em;
+}
+.svc-desc{font-size:13px;color:var(--mid);line-height:1.6}
+.svc-tag{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 10px;text-align:center;
+  align-self:flex-start;
+}
+.tag-inc{background:var(--green-lo);color:var(--green);border:1px solid rgba(13,122,78,.2)}
+.tag-add{background:var(--blue-lo);color:var(--blue);border:1px solid rgba(26,86,219,.2)}
+
+/* ── PACKAGES ── */
+.pkg-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.pkg-card{
+  border:1px solid var(--line);
+  overflow:hidden;
+}
+.pkg-card.featured{
+  border:2px solid var(--ink);
+}
+.pkg-head{
+  padding:22px 24px 18px;
+  border-bottom:1px solid var(--line);
+  background:var(--off);
+}
+.pkg-card.featured .pkg-head{
+  background:var(--ink);
+}
+.pkg-badge{
+  font-family:var(--mono);font-size:9px;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mute);margin-bottom:8px;
+}
+.pkg-card.featured .pkg-badge{color:rgba(255,255,255,.5)}
+.pkg-name{
+  font-family:var(--serif);font-size:24px;
+  color:var(--ink);margin-bottom:4px;
+}
+.pkg-card.featured .pkg-name{color:white}
+.pkg-tagline{font-size:13px;color:var(--mid)}
+.pkg-card.featured .pkg-tagline{color:rgba(255,255,255,.6)}
+.pkg-body{padding:22px 24px}
+.pkg-price{
+  font-family:var(--serif);font-size:36px;
+  color:var(--ink);margin-bottom:4px;line-height:1;
+}
+.pkg-price-note{
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.08em;margin-bottom:20px;
+}
+.pkg-items{
+  display:flex;flex-direction:column;gap:9px;
+  margin-bottom:24px;
+}
+.pkg-item{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:13px;color:var(--mid);line-height:1.4;
+}
+.pkg-item::before{
+  content:'→';font-family:var(--mono);font-size:11px;
+  color:var(--ink);flex-shrink:0;margin-top:1px;
+}
+.pkg-cta{
+  display:block;width:100%;padding:11px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;text-align:center;
+  border:1px solid var(--ink);background:transparent;
+  color:var(--ink);cursor:pointer;transition:all .2s;
+}
+.pkg-cta:hover{background:var(--ink);color:white}
+.pkg-card.featured .pkg-cta{
+  background:white;color:var(--ink);border-color:white;
+}
+.pkg-card.featured .pkg-cta:hover{background:#e5e5e5}
+
+/* ── WHAT CLIENT GETS ── */
+.deliverable-list{
+  display:flex;flex-direction:column;gap:0;
+  border:1px solid var(--line);
+}
+.dl-row{
+  display:grid;grid-template-columns:40px 1fr auto;
+  gap:16px;align-items:center;
+  padding:16px 20px;
+  border-bottom:1px solid var(--line);
+}
+.dl-row:last-child{border-bottom:none}
+.dl-num{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.dl-item{font-size:14px;color:var(--ink);font-weight:500}
+.dl-item span{display:block;font-size:12px;font-weight:400;color:var(--mid);margin-top:2px}
+.dl-check{
+  font-family:var(--mono);font-size:11px;
+  color:var(--green);letter-spacing:.08em;
+}
+
+/* ── HOW IT WORKS ── */
+.process-steps{
+  display:flex;flex-direction:column;gap:0;
+  position:relative;
+}
+.process-steps::before{
+  content:'';position:absolute;
+  left:23px;top:28px;bottom:28px;
+  width:1px;background:var(--line);
+}
+.ps-row{
+  display:grid;grid-template-columns:48px 1fr;
+  gap:20px;padding:20px 0;
+  position:relative;
+}
+.ps-num{
+  width:48px;height:48px;
+  background:var(--white);
+  border:1px solid var(--line-2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;
+  color:var(--ink);font-weight:500;
+  flex-shrink:0;position:relative;z-index:1;
+}
+.ps-row.active .ps-num{
+  background:var(--ink);color:white;border-color:var(--ink);
+}
+.ps-content{padding-top:8px}
+.ps-title{
+  font-size:15px;font-weight:600;color:var(--ink);
+  margin-bottom:5px;letter-spacing:-.01em;
+}
+.ps-desc{font-size:13px;color:var(--mid);line-height:1.6}
+.ps-time{
+  display:inline-block;margin-top:8px;
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.1em;
+  padding:3px 8px;background:var(--off);
+  border:1px solid var(--line);
+}
+
+/* ── WHY US ── */
+.why-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);
+}
+.why-cell{
+  background:var(--white);padding:22px 24px;
+}
+.why-icon{
+  font-size:22px;margin-bottom:12px;display:block;
+}
+.why-title{
+  font-size:15px;font-weight:600;color:var(--ink);
+  margin-bottom:7px;letter-spacing:-.01em;
+}
+.why-body{font-size:13px;color:var(--mid);line-height:1.65}
+
+/* ── SOCIAL PROOF PLACEHOLDER ── */
+.proof-box{
+  background:var(--off);
+  border:1px solid var(--line);
+  border-left:3px solid var(--ink);
+  padding:24px 28px;
+  margin-bottom:12px;
+}
+.proof-text{
+  font-family:var(--serif);font-style:italic;
+  font-size:18px;color:var(--ink);line-height:1.5;
+  margin-bottom:12px;
+}
+.proof-attr{
+  font-family:var(--mono);font-size:11px;
+  color:var(--mute);letter-spacing:.1em;
+}
+
+/* ── CTA SECTION ── */
+.cta-section{
+  background:var(--ink);
+  padding:48px 64px;
+  text-align:center;
+}
+.cta-label{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:.25em;color:rgba(255,255,255,.4);
+  text-transform:uppercase;margin-bottom:18px;
+}
+.cta-h{
+  font-family:var(--serif);
+  font-size:clamp(28px,4vw,40px);
+  color:white;margin-bottom:14px;
+  letter-spacing:-.02em;line-height:1.1;
+}
+.cta-h em{font-style:italic;color:rgba(255,255,255,.6)}
+.cta-sub{
+  font-size:14px;color:rgba(255,255,255,.55);
+  max-width:440px;margin:0 auto 36px;
+  line-height:1.7;
+}
+.cta-action{
+  display:inline-flex;align-items:center;gap:16px;
+  flex-wrap:wrap;justify-content:center;
+}
+.cta-btn{
+  padding:13px 32px;font-family:var(--mono);
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  background:white;color:var(--ink);border:none;
+  cursor:pointer;transition:all .2s;font-weight:500;
+}
+.cta-btn:hover{background:#e5e5e5}
+.cta-btn.ghost{
+  background:transparent;color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.2);
+}
+.cta-btn.ghost:hover{color:white;border-color:rgba(255,255,255,.5)}
+.cta-contact{
+  margin-top:28px;
+  font-family:var(--mono);font-size:11px;
+  color:rgba(255,255,255,.3);letter-spacing:.1em;
+}
+
+/* ── FOOTER ── */
+.doc-footer{
+  padding:28px 64px;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.df-brand{
+  font-family:var(--serif);font-size:16px;color:var(--ink);
+}
+.df-mid{
+  font-family:var(--mono);font-size:10px;
+  color:var(--mute);letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.df-handle{
+  font-family:var(--mono);font-size:11px;
+  color:var(--mute);letter-spacing:.08em;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  height:1px;background:var(--line);
+  margin:40px 0;
+}
+.divider-heavy{
+  height:2px;background:var(--ink);
+  margin:40px 0;
+}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight{
+  background:var(--off);border:1px solid var(--line);
+  border-left:3px solid var(--ink);
+  padding:18px 22px;margin:24px 0;
+}
+.highlight-text{
+  font-size:14px;color:var(--mid);line-height:1.7;
+}
+.highlight-text strong{color:var(--ink);font-weight:600}
+
+/* ── PAGE BREAK INDICATOR ── */
+.page-break-hint{
+  text-align:center;padding:12px;
+  font-family:var(--mono);font-size:10px;
+  color:var(--line-2);letter-spacing:.15em;
+  border-top:1px dashed var(--line);
+  border-bottom:1px dashed var(--line);
+  margin:32px 0;
+  background:var(--off);
+}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(16px);
+  transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:680px){
+  .cover{padding:36px 28px 36px}
+  .inner{padding:36px 28px}
+  .cover-stats{grid-template-columns:repeat(2,1fr);gap:20px}
+  .cs{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
+  .cs:first-child,.cs:nth-child(2){border-top:none;padding-top:0}
+  .fear-grid{grid-template-columns:1fr}
+  .pkg-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}
+  .svc-row{grid-template-columns:36px 1fr;gap:14px}
+  .svc-tag{display:none}
+  .cta-section{padding:40px 28px}
+  .doc-footer{padding:24px 28px;flex-direction:column;text-align:center}
+  .dl-row{grid-template-columns:32px 1fr auto}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="dl-bar no-print">
+  <span>LearnOS — Service Offer Document</span>
+  <button class="dl-btn" onclick="window.print()">PRINT / SAVE PDF</button>
+</div>
+
+<div class="doc">
+
+<!-- ══════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="brand-mark">
+      <div class="brand-logo">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <circle cx="16" cy="20" r="9" stroke="white" stroke-width="2.5"/>
+          <path d="M31 13 C31 11 27.5 10 25 11 C21.5 12 21.5 16 25 17.5 C28.5 19 30 21 30 24 C30 27 26.5 28.5 24 27.5 C22 26.5 21.5 25 21.5 24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="brand-name">LearnOS</span>
+    </div>
+    <span class="doc-tag">SERVICE OFFER · 2026</span>
+  </div>
+
+  <div class="cover-label">Education Channel Growth System</div>
+  <h1 class="cover-h1">
+    We don't just<br>
+    make courses.<br>
+    <em>We build systems.</em>
+  </h1>
+  <p class="cover-tagline">
+    A complete AI-powered course creation and delivery system for education channels — designed to grow your audience, retain your students, and save you months of work.
+  </p>
+
+  <div class="cover-stats">
+    <div class="cs">
+      <div class="cs-n">30</div>
+      <div class="cs-l">Day Courses</div>
+    </div>
+    <div class="cs">
+      <div class="cs-n">100%</div>
+      <div class="cs-l">Done For You</div>
+    </div>
+    <div class="cs">
+      <div class="cs-n">AI</div>
+      <div class="cs-l">Powered System</div>
+    </div>
+    <div class="cs">
+      <div class="cs-n">∞</div>
+      <div class="cs-l">Editable</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 1 — WE UNDERSTAND YOUR PROBLEM
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">01 / The Real Problem</div>
+  <h2 class="sec-h2">What every education channel <em>struggles with.</em></h2>
+  <p class="sec-intro">
+    You have knowledge. You have an audience. But converting that into a consistent, structured course — that's where most channels get stuck.
+  </p>
+
+  <div class="fear-grid">
+    <div class="fear-cell">
+      <div class="fear-num">[FEAR 01]</div>
+      <div class="fear-title">"Course banane mein mahine lag jaate hain"</div>
+      <div class="fear-body">Creating slides, writing scripts, structuring content, designing visuals — it's overwhelming to do alone. Most channels never start.</div>
+    </div>
+    <div class="fear-cell">
+      <div class="fear-num">[FEAR 02]</div>
+      <div class="fear-title">"Mujhe design nahi aata, professional nahi lagta"</div>
+      <div class="fear-body">Students judge a course by how it looks. Poor design = less trust. Less trust = fewer enrollments. But hiring a designer is expensive.</div>
+    </div>
+    <div class="fear-cell">
+      <div class="fear-num">[FEAR 03]</div>
+      <div class="fear-title">"Students beech mein chhod dete hain"</div>
+      <div class="fear-body">A course without structure loses students fast. Without a proper learning journey, dropout rates are high and refund requests follow.</div>
+    </div>
+    <div class="fear-cell">
+      <div class="fear-num">[FEAR 04]</div>
+      <div class="fear-title">"Kya mere channel ke liye koi kharidega?"</div>
+      <div class="fear-body">Without a proper content strategy and posting system, even a great course gets zero visibility. Distribution is as important as creation.</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-text">
+      <strong>Yeh sab problems solve hoti hain ek system se.</strong> LearnOS sirf slides nahi banata — hum aapko ek complete course ecosystem dete hain: content structure, design, posting schedule, student psychology, aur growth strategy.
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2 — WHAT WE OFFER
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">02 / What We Do</div>
+  <h2 class="sec-h2">One complete <em>course system.</em></h2>
+  <p class="sec-intro">
+    Everything your channel needs to launch, deliver, and grow with a professional course — built entirely by us, owned entirely by you.
+  </p>
+
+  <div class="service-list">
+    <div class="svc-row">
+      <span class="svc-num">01</span>
+      <div class="svc-content">
+        <div class="svc-title">30-Day Structured Course</div>
+        <div class="svc-desc">Fully designed 30 PPT slides — one per day. Clear learning progression. Topic flow designed around student psychology so they keep coming back.</div>
+      </div>
+      <span class="svc-tag tag-inc">INCLUDED</span>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">02</span>
+      <div class="svc-content">
+        <div class="svc-title">Professional Slide Design</div>
+        <div class="svc-desc">Clean, modern, mobile-readable slides. Your branding, your colors, your channel name. Students can tell quality — we make yours look premium.</div>
+      </div>
+      <span class="svc-tag tag-inc">INCLUDED</span>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">03</span>
+      <div class="svc-content">
+        <div class="svc-title">Content Strategy Guide</div>
+        <div class="svc-desc">How to post, when to post, what caption to write, how to tease the next lesson — a complete 30-day posting plan so you never have to think about it.</div>
+      </div>
+      <span class="svc-tag tag-inc">INCLUDED</span>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">04</span>
+      <div class="svc-content">
+        <div class="svc-title">Student Psychology Framework</div>
+        <div class="svc-desc">How to structure content so students feel progress, stay motivated, and complete the course. Reduces dropout. Increases referrals and word-of-mouth.</div>
+      </div>
+      <span class="svc-tag tag-inc">INCLUDED</span>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">05</span>
+      <div class="svc-content">
+        <div class="svc-title">Editable Source Files</div>
+        <div class="svc-desc">All slides in editable format. Add your name, update content, rebrand anytime. You own everything — no dependency on us after delivery.</div>
+      </div>
+      <span class="svc-tag tag-inc">INCLUDED</span>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">06</span>
+      <div class="svc-content">
+        <div class="svc-title">Custom Course Design</div>
+        <div class="svc-desc">Need a course built around your specific audience, syllabus, or style? We design from scratch based on your exact requirements.</div>
+      </div>
+      <span class="svc-tag tag-add">ADD-ON</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 3 — PACKAGES
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">03 / Packages</div>
+  <h2 class="sec-h2">Simple pricing. <em>No confusion.</em></h2>
+  <p class="sec-intro">Two options. Pick what fits your channel's current stage.</p>
+
+  <div class="pkg-grid">
+
+    <div class="pkg-card">
+      <div class="pkg-head">
+        <div class="pkg-badge">STARTER</div>
+        <div class="pkg-name">Ready Course</div>
+        <div class="pkg-tagline">Launch fast. Edit and make it yours.</div>
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-price">₹2,999</div>
+        <div class="pkg-price-note">ONE TIME · YOURS FOREVER</div>
+        <div class="pkg-items">
+          <div class="pkg-item">30 professionally designed slides</div>
+          <div class="pkg-item">Complete course structure & topic flow</div>
+          <div class="pkg-item">Your channel branding added</div>
+          <div class="pkg-item">30-day posting plan included</div>
+          <div class="pkg-item">Student psychology framework</div>
+          <div class="pkg-item">Editable PPT source files</div>
+          <div class="pkg-item">Delivery in 5–7 days</div>
+        </div>
+        <button class="pkg-cta">Choose Starter</button>
+      </div>
+    </div>
+
+    <div class="pkg-card featured">
+      <div class="pkg-head">
+        <div class="pkg-badge">RECOMMENDED</div>
+        <div class="pkg-name">Custom Course</div>
+        <div class="pkg-tagline">Built exactly for your audience.</div>
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-price" style="color:white">₹5,999</div>
+        <div class="pkg-price-note" style="color:rgba(255,255,255,.4)">ONE TIME · FULLY CUSTOM</div>
+        <div class="pkg-items">
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Everything in Starter, plus:</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Custom topic structure per your audience</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Your specific syllabus or requirements</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Custom design matching your brand colors</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Growth strategy for your specific niche</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">1 revision round included</div>
+          <div class="pkg-item" style="color:rgba(255,255,255,.7)">Delivery in 7–10 days</div>
+        </div>
+        <button class="pkg-cta">Choose Custom</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="highlight" style="margin-top:20px">
+    <div class="highlight-text">
+      <strong>Not sure which to pick?</strong> Start with the Ready Course. If you need changes beyond branding — upgrade to Custom. We'll adjust the price difference only.
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4 — WHAT CLIENT RECEIVES
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">04 / Exact Deliverables</div>
+  <h2 class="sec-h2">What you receive, <em>exactly.</em></h2>
+  <p class="sec-intro">No vague promises. This is the complete list of what gets delivered to you.</p>
+
+  <div class="deliverable-list">
+    <div class="dl-row">
+      <span class="dl-num">01</span>
+      <div class="dl-item">30 Designed Slides (PPT + PDF)
+        <span>One per day. Numbered. Ready to post directly or record over.</span>
+      </div>
+      <span class="dl-check">✓ INCLUDED</span>
+    </div>
+    <div class="dl-row">
+      <span class="dl-num">02</span>
+      <div class="dl-item">Course Curriculum Document
+        <span>Topic list, learning objectives, day-by-day breakdown.</span>
+      </div>
+      <span class="dl-check">✓ INCLUDED</span>
+    </div>
+    <div class="dl-row">
+      <span class="dl-num">03</span>
+      <div class="dl-item">30-Day Posting Calendar
+        <span>What to post, when to post, suggested caption structure for each day.</span>
+      </div>
+      <span class="dl-check">✓ INCLUDED</span>
+    </div>
+    <div class="dl-row">
+      <span class="dl-num">04</span>
+      <div class="dl-item">Student Retention Guide
+        <span>How to keep students engaged, reduce dropout, create anticipation for next lesson.</span>
+      </div>
+      <span class="dl-check">✓ INCLUDED</span>
+    </div>
+    <div class="dl-row">
+      <span class="dl-num">05</span>
+      <div class="dl-item">Editable Source Files
+        <span>Original PPT file — edit anytime, add your own content, rebrand as needed.</span>
+      </div>
+      <span class="dl-check">✓ INCLUDED</span>
+    </div>
+    <div class="dl-row">
+      <span class="dl-num">06</span>
+      <div class="dl-item">Demo Slide (Before Purchase)
+        <span>3 sample slides sent before payment so you see exactly what you're getting.</span>
+      </div>
+      <span class="dl-check">✓ FREE</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 5 — HOW IT WORKS
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">05 / Process</div>
+  <h2 class="sec-h2">How it <em>works.</em></h2>
+  <p class="sec-intro">Simple, transparent, professional. From first message to delivery — here's every step.</p>
+
+  <div class="process-steps">
+    <div class="ps-row active">
+      <div class="ps-num">01</div>
+      <div class="ps-content">
+        <div class="ps-title">You reach out / Reply to this message</div>
+        <div class="ps-desc">Tell us: your channel type, your audience, your topic preference (or leave it to us). No long forms. Just a quick message.</div>
+        <span class="ps-time">TODAY</span>
+      </div>
+    </div>
+    <div class="ps-row">
+      <div class="ps-num">02</div>
+      <div class="ps-content">
+        <div class="ps-title">We send a free demo — 3 sample slides</div>
+        <div class="ps-desc">Before any payment, you see the quality. If you like it, we proceed. No pressure, no obligation.</div>
+        <span class="ps-time">WITHIN 24 HOURS</span>
+      </div>
+    </div>
+    <div class="ps-row">
+      <div class="ps-num">03</div>
+      <div class="ps-content">
+        <div class="ps-title">You confirm + we discuss requirements</div>
+        <div class="ps-desc">If you're happy with the demo — share your channel details, preferred style, specific requirements (if any). We finalize the plan together.</div>
+        <span class="ps-time">SAME DAY</span>
+      </div>
+    </div>
+    <div class="ps-row">
+      <div class="ps-num">04</div>
+      <div class="ps-content">
+        <div class="ps-title">Payment + work begins</div>
+        <div class="ps-desc">50% advance to start, 50% on delivery. We begin building your course system immediately after confirmation.</div>
+        <span class="ps-time">DAY 1</span>
+      </div>
+    </div>
+    <div class="ps-row">
+      <div class="ps-num">05</div>
+      <div class="ps-content">
+        <div class="ps-title">Delivery + handover</div>
+        <div class="ps-desc">Complete course package delivered. We walk you through everything. You own all files. Start posting immediately.</div>
+        <span class="ps-time">DAY 5–10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 6 — WHY US
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">06 / Why LearnOS</div>
+  <h2 class="sec-h2">Why work <em>with us.</em></h2>
+
+  <div class="why-grid">
+    <div class="why-cell">
+      <span class="why-icon">⚡</span>
+      <div class="why-title">AI-Powered Speed</div>
+      <div class="why-body">We use advanced AI systems to build faster without compromising quality. What takes others a month, we deliver in under 10 days.</div>
+    </div>
+    <div class="why-cell">
+      <span class="why-icon">🎯</span>
+      <div class="why-title">Education-Specific</div>
+      <div class="why-body">We don't build generic content. Every course is designed around how students actually learn — with progression, retention, and engagement built in.</div>
+    </div>
+    <div class="why-cell">
+      <span class="why-icon">🔧</span>
+      <div class="why-title">You Own Everything</div>
+      <div class="why-body">All files, all rights, complete ownership. No monthly fees. No dependency. Edit and reuse for years without coming back to us.</div>
+    </div>
+    <div class="why-cell">
+      <span class="why-icon">📈</span>
+      <div class="why-title">Growth-Focused</div>
+      <div class="why-body">The posting calendar and content strategy aren't extras — they're core to the system. Your channel grows, not just your course library.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 7 — FAQ
+══════════════════════════════════════════ -->
+<div class="inner reveal">
+  <div class="section-label">07 / Common Questions</div>
+  <h2 class="sec-h2">Questions you <em>might have.</em></h2>
+
+  <div class="service-list">
+    <div class="svc-row">
+      <span class="svc-num">Q</span>
+      <div class="svc-content">
+        <div class="svc-title">Mujhe pehle demo milega?</div>
+        <div class="svc-desc">Haan. Payment se pehle 3 free sample slides bhejte hain. Aap dekh sakte ho quality kaisi hai. Pasand aaya toh aage badhte hain.</div>
+      </div>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">Q</span>
+      <div class="svc-content">
+        <div class="svc-title">Kya mai slides khud edit kar sakta hoon?</div>
+        <div class="svc-desc">Bilkul. Editable PPT file milegi. Aap apna naam, logo, colors — sab change kar sakte ho. Koi dependency nahi.</div>
+      </div>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">Q</span>
+      <div class="svc-content">
+        <div class="svc-title">Kya sirf Spoken English ke liye hai?</div>
+        <div class="svc-desc">Nahi. Spoken English, competitive exam prep, academic subjects, personality development, coding basics — kisi bhi education niche ke liye banate hain.</div>
+      </div>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">Q</span>
+      <div class="svc-content">
+        <div class="svc-title">Delivery kitne time mein hogi?</div>
+        <div class="svc-desc">Ready Course: 5–7 days. Custom Course: 7–10 days. Confirmation ke baad se count hoga.</div>
+      </div>
+    </div>
+    <div class="svc-row">
+      <span class="svc-num">Q</span>
+      <div class="svc-content">
+        <div class="svc-title">Payment kaise karein?</div>
+        <div class="svc-desc">UPI / Bank Transfer. 50% advance on order confirmation, 50% on final delivery. Simple.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════════ -->
+<div class="cta-section reveal">
+  <div class="cta-label">Next Step</div>
+  <h2 class="cta-h">
+    Ready to see<br>
+    <em>what we can build?</em>
+  </h2>
+  <p class="cta-sub">
+    Reply to this message and we'll send you 3 free sample slides within 24 hours — no payment, no commitment.
+  </p>
+  <div class="cta-action">
+    <button class="cta-btn">Request Free Demo</button>
+    <button class="cta-btn ghost">Ask a Question</button>
+  </div>
+  <div class="cta-contact">
+    Telegram · @TheLearnOS &nbsp;·&nbsp; Instagram · @learnos.ai
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<div class="doc-footer">
+  <span class="df-brand">LearnOS</span>
+  <span class="df-mid">System Over Solution · 2026</span>
+  <span class="df-handle">@TheLearnOS</span>
+</div>
+
+</div><!-- /doc -->
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
